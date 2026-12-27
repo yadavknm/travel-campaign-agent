@@ -1,12 +1,12 @@
 import json
 from dataclasses import asdict
 
-from langchain_openai import ChatOpenAI, OpenAIEmbeddings
+from langchain_openai import ChatOpenAI
 from pydantic import BaseModel, ConfigDict
 
 from travel_campaign.catalog import Price, TripBrief
 from travel_campaign.copy import CopyIssues, Draft, Finding, ResolvedCopy, format_dates, format_price
-from travel_campaign.retrieval import ContextRetriever, Passage
+from travel_campaign.retrieval import Passage
 
 EMBEDDING_MODEL = 'text-embedding-3-small'
 DEFAULT_CHAT_MODEL = 'gpt-6.1-terra'

@@ -11,7 +11,7 @@ from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.graph.state import CompiledStateGraph
 from langgraph.types import Command, StateSnapshot
 
-from travel_campaign.catalog import Price, TripBrief, load_trip, parse_price
+from travel_campaign.catalog import Price, TripBrief, list_trips, load_trip, parse_price
 from travel_campaign.copy import Finding, ResolvedCopy, as_markdown
 from travel_campaign.retrieval import Passage
 from travel_campaign.workflow import PriceOrigin, WorkflowServices, build_graph
@@ -88,8 +88,6 @@ class CampaignService:
         self.data_dir = data_dir
 
     def list_trips(self) -> tuple[TripBrief, ...]:
-        from travel_campaign.catalog import list_trips
-
         return list_trips(self.data_dir)
 
     def start(self, trip_id: str) -> CampaignView:

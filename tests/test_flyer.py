@@ -30,3 +30,9 @@ def test_optional_price_and_unbroken_headline(monkeypatch):
     assert render_flyer(flyer_copy(), trip, None, DATA / 'assets')
     with pytest.raises(FlyerLayoutError, match='flyer_headline'):
         render_flyer(flyer_copy('W' * 500), trip, None, DATA / 'assets')
+
+
+def test_flyer_reports_unsupported_glyphs_as_layout_errors():
+    trip = load_trip(DATA, 'japan-spring')
+    with pytest.raises(FlyerLayoutError, match='flyer_headline'):
+        render_flyer(flyer_copy('Spring in Japan 🗾'), trip, trip.price, DATA / 'assets')

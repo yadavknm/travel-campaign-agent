@@ -1,3 +1,4 @@
+from functools import partial
 from io import BytesIO
 from pathlib import Path
 
@@ -12,16 +13,21 @@ _PAPER = '#fff5e8'
 
 
 class FlyerLayoutError(ValueError):
-    def __init__(self, field: str):
+    def __init__(self, field: str, reason: str = 'Text is too long'):
         self.field = field
-        super().__init__(f'Text is too long for {field}.')
+        super().__init__(f'{reason} for {field}.')
 
 
 def _fit(draw: ImageDraw.ImageDraw, text: str, box: tuple[int, int, int, int], field: str,
-         size: int, minimum: int, color: str) -> None:
+         size: int, minimum: int, color: str, font_path: Path) -> None:
     x, y, width, height = box
     for font_size in range(size, minimum - 1, -2):
-        font = ImageFont.load_default(size=font_size)
+        font = ImageFont.truetype(font_path, font_size)
+        if font_size == size:
+            missing = bytes(font.getmask('\U0010ffff'))
+            if any(bytes(font.getmask(char)) == missing for char in set(text)
+                   if not char.isascii() and not char.isspace()):
+                raise FlyerLayoutError(field, 'Unsupported characters')
         lines: list[str] = []
         line = ''
         for word in text.split():
@@ -49,17 +55,18 @@ def render_flyer(copy: ResolvedCopy, brief: TripBrief, price: Price | None, asse
         photo = ImageOps.exif_transpose(source).convert('RGB')
         image.paste(ImageOps.fit(photo, (1080, 650), centering=(0.5, 0.36)), (0, 0))
     draw = ImageDraw.Draw(image)
+    fit = partial(_fit, draw, font_path=asset_dir / 'flyer-font.ttf')
     draw.rectangle((0, 642, 1080, 650), fill=_RUST)
-    _fit(draw, brief.title.upper(), (72, 698, 936, 42), 'trip_title', 30, 22, _RUST)
-    _fit(draw, copy.flyer_headline, (72, 759, 936, 178), 'flyer_headline', 85, 47, _INK)
-    _fit(draw, copy.flyer_line, (72, 951, 936, 92), 'flyer_line', 39, 27, _INK)
+    fit(brief.title.upper(), (72, 698, 936, 42), 'trip_title', 30, 22, _RUST)
+    fit(copy.flyer_headline, (72, 759, 936, 178), 'flyer_headline', 85, 47, _INK)
+    fit(copy.flyer_line, (72, 951, 936, 92), 'flyer_line', 39, 27, _INK)
     draw.line((72, 1064, 1008, 1064), fill='#d6b9a2', width=2)
     details = format_dates(brief)
     if price is not None:
         details = f'{details}  ·  {format_price(price)}'
-    _fit(draw, details, (72, 1095, 936, 57), 'trip_details', 38, 26, _INK)
+    fit(details, (72, 1095, 936, 57), 'trip_details', 38, 26, _INK)
     draw.rounded_rectangle((72, 1190, 1008, 1292), radius=15, fill=_INK)
-    _fit(draw, brief.cta, (110, 1224, 860, 51), 'trip_cta', 37, 25, _PAPER)
+    fit(brief.cta, (110, 1224, 860, 51), 'trip_cta', 37, 25, _PAPER)
     output = BytesIO()
     image.save(output, format='PNG', optimize=True)
     return output.getvalue()

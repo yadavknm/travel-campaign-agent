@@ -39,7 +39,7 @@ class CampaignState(TypedDict, total=False):
     rendered_version: int | None
     approval_version: int | None
     failure: Failure | None
-    layout_field: str | None
+    layout_message: str | None
 
 
 @dataclass(frozen=True)
@@ -121,7 +121,7 @@ def build_graph(services: WorkflowServices, checkpointer: BaseCheckpointSaver) -
 
     def prepare_draft(state: CampaignState) -> CampaignState:
         return {'version': state['version'] + 1, 'copy': None, 'png': None, 'reviewed_version': None,
-                'rendered_version': None, 'approval_version': None, 'layout_field': None}
+                'rendered_version': None, 'approval_version': None, 'layout_message': None}
 
     def draft(state: CampaignState) -> Command:
         brief, price = _facts(state)
@@ -167,7 +167,7 @@ def build_graph(services: WorkflowServices, checkpointer: BaseCheckpointSaver) -
         try:
             result = _with_retry('render', lambda: {'png': services.render(copy, brief, price)})
         except FlyerLayoutError as error:
-            return Command(update={'layout_field': error.field}, goto='wait_for_layout_feedback')
+            return Command(update={'layout_message': str(error)}, goto='wait_for_layout_feedback')
         if isinstance(result, Command):
             return result
         return Command(update={**result, 'rendered_version': state['version']}, goto='wait_for_approval')
@@ -182,8 +182,7 @@ def build_graph(services: WorkflowServices, checkpointer: BaseCheckpointSaver) -
         return _new_cycle(action['text'])
 
     def wait_for_layout_feedback(state: CampaignState) -> Command:
-        message = f'The flyer text is too long for {state["layout_field"]}.'
-        action = interrupt({'kind': 'layout', 'message': message})
+        action = interrupt({'kind': 'layout', 'message': state.get('layout_message')})
         return _new_cycle(action['text'])
 
     def wait_for_approval(state: CampaignState) -> Command:

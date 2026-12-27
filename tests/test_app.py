@@ -6,6 +6,7 @@ from streamlit.testing.v1 import AppTest
 
 from travel_campaign.catalog import load_trip
 from travel_campaign.service import CampaignActionError, CampaignView, Pending
+from travel_campaign.settings import load_settings
 
 
 class AppService:
@@ -82,3 +83,41 @@ def test_download_rechecks_the_saved_version_at_click_time():
     service.view = replace(service.view, approval_version=None, version=1)
     with pytest.raises(CampaignActionError, match='no longer approved'):
         download_current(lambda: nullcontext(service), 'fixture', 0, 0)
+
+
+def test_live_clients_use_dotenv_settings(tmp_path, monkeypatch):
+    import streamlit_app
+
+    config = tmp_path / '.env'
+    config.write_text('OPENAI_API_KEY=test-key\nTRAVEL_CHAT_MODEL=test-chat\n'
+                      'TRAVEL_EMBEDDING_MODEL=test-embedding\n', encoding='utf-8')
+    monkeypatch.delenv('OPENAI_API_KEY', raising=False)
+    seen = {}
+
+    def embeddings(**options):
+        seen['embedding'] = (options['model'], options['api_key'])
+        return object()
+
+    class Retriever:
+        def __init__(self, data_dir, cache_dir, embedding_client, embedding_model):
+            assert embedding_model == 'test-embedding'
+
+        def retrieve(self, brief):
+            return ()
+
+    class Model:
+        def draft(self, *args):
+            return 'draft'
+
+    def model(model_name, *, api_key):
+        seen['chat'] = (model_name, api_key)
+        return Model()
+
+    monkeypatch.setattr(streamlit_app, 'OpenAIEmbeddings', embeddings)
+    monkeypatch.setattr(streamlit_app, 'ContextRetriever', Retriever)
+    monkeypatch.setattr(streamlit_app, 'make_model_steps', model)
+    services = streamlit_app._live_services(load_settings(config))
+    trip = AppService().trip
+    assert services.retrieve(trip) == ()
+    assert services.draft(trip, None, (), None, (), None) == 'draft'
+    assert seen == {'embedding': ('test-embedding', 'test-key'), 'chat': ('test-chat', 'test-key')}

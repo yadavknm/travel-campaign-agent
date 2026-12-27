@@ -2,20 +2,45 @@
 
 Generate a five-slide Instagram carousel, a caption, a WhatsApp message, and a 1080 × 1350 flyer from an approved trip brief. Review the copy and its sources, then approve the campaign version to enable downloads.
 
-## Run on Windows
+## Run locally
 
-Use Python 3.14. From this folder in PowerShell, create a virtual environment and install the app with its test dependencies.
+Install Python 3.14 and open a terminal in the folder containing `streamlit_app.py`.
+
+### 1. Install and create your configuration
+
+**Windows (PowerShell)**
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -e '.[dev]'
+.\.venv\Scripts\python.exe -m pip install -e .
+Copy-Item .env.example .env
 ```
 
-Set `OPENAI_API_KEY` in the terminal environment before launching. The app uses `gpt-6.1-terra` for drafting and review and `text-embedding-3-small` for retrieval. Set `TRAVEL_CHAT_MODEL` if your account uses another compatible OpenAI model. The first generation checks model and embedding access.
+**macOS or Linux**
+
+```bash
+python3.14 -m venv .venv
+.venv/bin/python -m pip install -e .
+cp .env.example .env
+```
+
+If `.env` already exists, skip the copy command. Open `.env` and paste your OpenAI API key after `OPENAI_API_KEY=`. The key stays in the ignored local file. The example includes the default chat and embedding models. Set `TRAVEL_CHAT_MODEL` or `TRAVEL_EMBEDDING_MODEL` there if you use different compatible OpenAI models. Nonempty settings in `.env` take precedence. The app falls back to shell variables and model defaults when a setting is blank or absent.
+
+### 2. Start the app
+
+Run this command in PowerShell.
 
 ```powershell
-.\.venv\Scripts\python.exe -m streamlit run streamlit_app.py --server.address localhost --browser.gatherUsageStats false
+.\.venv\Scripts\python.exe -m streamlit run streamlit_app.py
 ```
+
+Run this command on macOS or Linux.
+
+```bash
+.venv/bin/python -m streamlit run streamlit_app.py
+```
+
+Open `http://localhost:8501` if the browser does not open automatically. Press `Ctrl+C` in the terminal to stop the app. Repeat only this launch step on future runs.
 
 ## Use the app
 
@@ -27,7 +52,10 @@ SQLite checkpoints live in `.local/campaigns.sqlite`. The embedding index lives 
 
 ## Verify
 
+Install the test dependencies with `python -m pip install -e '.[dev]'` using your virtual environment, then run `python -m pytest -q` with that same interpreter. On Windows, use the commands below.
+
 ```powershell
+.\.venv\Scripts\python.exe -m pip install -e '.[dev]'
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 

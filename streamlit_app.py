@@ -1,4 +1,3 @@
-import os
 from collections.abc import Callable
 from contextlib import AbstractContextManager, nullcontext
 from functools import cache, partial
@@ -10,9 +9,10 @@ from langchain_openai import OpenAIEmbeddings
 from travel_campaign.catalog import TripBrief
 from travel_campaign.copy import format_dates, format_price
 from travel_campaign.flyer import render_flyer
-from travel_campaign.models import DEFAULT_CHAT_MODEL, EMBEDDING_MODEL, make_model_steps
+from travel_campaign.models import make_model_steps
 from travel_campaign.retrieval import ContextRetriever
 from travel_campaign.service import Action, CampaignActionError, CampaignService, CampaignView, open_campaigns
+from travel_campaign.settings import Settings, load_settings
 from travel_campaign.workflow import SetupError, WorkflowServices
 
 ROOT = Path(__file__).resolve().parent
@@ -21,23 +21,23 @@ LOCAL = ROOT / '.local'
 OpenService = Callable[[], AbstractContextManager[CampaignService]]
 
 
-def _require_key() -> None:
-    if not os.environ.get('OPENAI_API_KEY', '').strip():
-        raise SetupError('Set OPENAI_API_KEY in the environment that launches the app, then retry.')
+def _require_key(settings: Settings) -> None:
+    if not settings.openai_api_key:
+        raise SetupError('Add OPENAI_API_KEY to .env in the app folder, then retry.')
 
 
-def _live_services() -> WorkflowServices:
+def _live_services(settings: Settings) -> WorkflowServices:
     @cache
     def retrieval():
-        _require_key()
-        embeddings = OpenAIEmbeddings(model=EMBEDDING_MODEL, request_timeout=30, max_retries=0)
-        return ContextRetriever(DATA, LOCAL / 'retrieval', embeddings, EMBEDDING_MODEL)
+        _require_key(settings)
+        embeddings = OpenAIEmbeddings(model=settings.embedding_model, api_key=settings.openai_api_key,
+                                      request_timeout=30, max_retries=0)
+        return ContextRetriever(DATA, LOCAL / 'retrieval', embeddings, settings.embedding_model)
 
     @cache
     def models():
-        _require_key()
-        model = os.environ.get('TRAVEL_CHAT_MODEL', '').strip() or DEFAULT_CHAT_MODEL
-        return make_model_steps(model)
+        _require_key(settings)
+        return make_model_steps(settings.chat_model, api_key=settings.openai_api_key)
 
     return WorkflowServices(
         retrieve=lambda brief: retrieval().retrieve(brief),
@@ -210,7 +210,10 @@ def show_app(service: CampaignService, open_service: OpenService | None = None) 
 
 def main() -> None:
     st.set_page_config(page_title='Travel Campaign Agent', layout='wide')
-    open_service = partial(open_campaigns, LOCAL / 'campaigns.sqlite', DATA, _live_services())
+    settings = load_settings(ROOT / '.env')
+    if not settings.openai_api_key:
+        st.sidebar.info('Add `OPENAI_API_KEY` to `.env` to generate campaigns. Use `.env.example` as a template.')
+    open_service = partial(open_campaigns, LOCAL / 'campaigns.sqlite', DATA, _live_services(settings))
     with open_service() as service:
         show_app(service, open_service)
 

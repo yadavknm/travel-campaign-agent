@@ -28,6 +28,20 @@ def test_copy_resolves_five_slides_and_approved_facts(draft):
     assert trip.cta in as_markdown(copy).decode()
 
 
+def test_ordinary_numbered_text_is_not_a_price(draft):
+    trip = load_trip(DATA, 'japan-spring-missing-price')
+    revised = draft.model_copy(update={'caption': 'Swipe through all 5 slides. {{cta}}'})
+    assert resolve_copy(revised, trip, None).caption.startswith('Swipe through all 5 slides.')
+
+
+def test_last_slide_ends_with_the_approved_cta(draft):
+    trip = load_trip(DATA, 'japan-spring')
+    draft.slides[-1].body = '{{cta}} Find more inspiration in the caption.'
+    with pytest.raises(CopyIssues) as error:
+        resolve_copy(draft, trip, trip.price)
+    assert error.value.findings[0].asset_path == 'slides.5.body'
+
+
 @pytest.mark.parametrize(('change', 'location'), [
     ({'slides': []}, 'slides'),
     ({'caption': '{{highlight:unknown}} {{cta}}'}, 'caption'),

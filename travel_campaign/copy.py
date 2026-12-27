@@ -9,7 +9,7 @@ _TOKEN = re.compile(r'\{\{([^{}]+)\}\}')
 _NUMBER = r'\d[\d,.]*'
 _CURRENCY_CODES = '|'.join(sorted(currency.alpha_3 for currency in pycountry.currencies))
 _CURRENCY = rf'(?:\b(?:{_CURRENCY_CODES})\b|[$€£¥₹₩])'
-_LITERAL_PRICE = re.compile(rf'(?:{_CURRENCY}\s*{_NUMBER}|{_NUMBER}\s*{_CURRENCY})', re.IGNORECASE)
+_LITERAL_PRICE = re.compile(rf'(?:{_CURRENCY}\s*{_NUMBER}|{_NUMBER}\s*{_CURRENCY})')
 
 
 class Slide(BaseModel):
@@ -108,6 +108,9 @@ def resolve_copy(draft: Draft, brief: TripBrief, price: Price | None) -> Resolve
               body=resolve(f'slides.{index}.body', slide.body, needs_cta=index == 5))
         for index, slide in enumerate(draft.slides, start=1)
     ]
+    if len(slides) == 5 and 'trip.cta' in source_ids.get('slides.5.body', ()) and not slides[4].body.endswith(brief.cta):
+        findings.append(Finding(asset_path='slides.5.body', message='End with the approved call to action.',
+                                source_ids=['trip.cta']))
     copy = ResolvedCopy(
         angle=resolve('angle', draft.angle), slides=slides,
         caption=resolve('caption', draft.caption, needs_cta=True),

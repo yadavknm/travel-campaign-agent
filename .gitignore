@@ -1,0 +1,9 @@
+/docs/superpowers/
+/.superpowers/
+/.venv/
+/.local/
+/.env
+/.streamlit/secrets.toml
+__pycache__/
+*.egg-info/
+.pytest_cache/

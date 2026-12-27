@@ -1,0 +1,19 @@
+{
+  "trip_id": "japan-spring-missing-price",
+  "title": "Japan Spring Group Trip",
+  "start_date": "2027-04-05",
+  "end_date": "2027-04-12",
+  "price": null,
+  "highlights": [
+    {"id": "tokyo-neighborhood-walk", "text": "Guided neighborhood walk in Tokyo"},
+    {"id": "kyoto-walking-tour", "text": "Guided walking tour of Kyoto’s historic streets"},
+    {"id": "fuji-viewpoint", "text": "Visit to Arakurayama Sengen Park in Fujiyoshida"}
+  ],
+  "inclusions": [
+    {"id": "hotel-stays", "text": "Seven nights of hotel accommodation"},
+    {"id": "breakfasts", "text": "Daily hotel breakfast"},
+    {"id": "rail-transfer", "text": "Rail transfer from Tokyo to Kyoto"}
+  ],
+  "audience": "Adults planning their first trip to Japan who prefer the structure of a group itinerary.",
+  "cta": "Message us for the trip details."
+}

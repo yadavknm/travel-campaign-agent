@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "travel-campaign-agent"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = [
+    "langchain-core>=1,<2",
+    "langchain-openai>=1,<2",
+    "langgraph>=1,<2",
+    "langgraph-checkpoint-sqlite>=3,<4",
+    "pillow>=12,<13",
+    "pycountry>=24,<28",
+    "pydantic>=2.12,<3",
+    "streamlit>=1.51,<2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<10"]
+
+[tool.setuptools.packages.find]
+include = ["travel_campaign*"]

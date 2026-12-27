@@ -4,40 +4,24 @@ Generate a five-slide Instagram carousel, a caption, a WhatsApp message, and a 1
 
 ## Run locally
 
-Install Python 3.14 and open a terminal in the folder containing `streamlit_app.py`.
+Install `uv` and open a terminal in the folder containing `streamlit_app.py`. The app selects Python 3.14 through `.python-version`. [Install uv](https://docs.astral.sh/uv/getting-started/installation/)
 
 ### 1. Install and create your configuration
 
-**Windows (PowerShell)**
-
-```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -e .
-Copy-Item .env.example .env
+```text
+uv sync --locked
 ```
 
-**macOS or Linux**
+`uv sync` creates `.venv`, installs Python 3.14 if needed, and installs the versions in `uv.lock`.
 
-```bash
-python3.14 -m venv .venv
-.venv/bin/python -m pip install -e .
-cp .env.example .env
-```
+If `.env` is missing, copy `.env.example` to `.env` with `Copy-Item .env.example .env` in PowerShell or `cp .env.example .env` on macOS or Linux. Paste your OpenAI API key after `OPENAI_API_KEY=`. Git ignores `.env`.
 
-If `.env` already exists, skip the copy command. Open `.env` and paste your OpenAI API key after `OPENAI_API_KEY=`. The key stays in the ignored local file. The example includes the default chat and embedding models. Set `TRAVEL_CHAT_MODEL` or `TRAVEL_EMBEDDING_MODEL` there if you use different compatible OpenAI models. Nonempty settings in `.env` take precedence. The app falls back to shell variables and model defaults when a setting is blank or absent.
+Set `TRAVEL_CHAT_MODEL` or `TRAVEL_EMBEDDING_MODEL` in `.env` if you use different compatible OpenAI models. Nonempty file values take precedence. Blank or absent values fall back to shell variables, then model defaults.
 
 ### 2. Start the app
 
-Run this command in PowerShell.
-
-```powershell
-.\.venv\Scripts\python.exe -m streamlit run streamlit_app.py
-```
-
-Run this command on macOS or Linux.
-
-```bash
-.venv/bin/python -m streamlit run streamlit_app.py
+```text
+uv run --locked streamlit run streamlit_app.py
 ```
 
 Open `http://localhost:8501` if the browser does not open automatically. Press `Ctrl+C` in the terminal to stop the app. Repeat only this launch step on future runs.
@@ -52,11 +36,12 @@ SQLite checkpoints live in `.local/campaigns.sqlite`. The embedding index lives 
 
 ## Verify
 
-Install the test dependencies with `python -m pip install -e '.[dev]'` using your virtual environment, then run `python -m pytest -q` with that same interpreter. On Windows, use the commands below.
-
-```powershell
-.\.venv\Scripts\python.exe -m pip install -e '.[dev]'
-.\.venv\Scripts\python.exe -m pytest -q
+```text
+uv run --locked pytest -q
 ```
 
 The tests use local fixtures and test doubles. For a live check with credentials, run the complete Japan brief twice and time Generate to preview. The target is under five minutes on both runs. Confirm five slides, caption, message, a legible 1080 × 1350 flyer, and approved sources. Approve and check that both downloads match the preview. Restart during a missing-price pause and reopen the campaign by ID. Try a supplied price and an omitted price in separate campaigns.
+
+## Manage dependencies
+
+Use `uv add <package>` for app dependencies and `uv add --dev <package>` for development tools. Commit `pyproject.toml` and `uv.lock` together when dependencies change.

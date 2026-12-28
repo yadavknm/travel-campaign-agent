@@ -156,7 +156,9 @@ sequenceDiagram
 | App entry point, screens, and live service wiring | [streamlit_app.py](../streamlit_app.py) and [settings.py](../travel_campaign/settings.py) |
 | Campaign IDs, checkpoint lifetime, and approved exports | [service.py](../travel_campaign/service.py) and [test_workflow.py](../tests/test_workflow.py) |
 | Price, review, retry, and approval routing | [workflow.py](../travel_campaign/workflow.py) |
-| Trip examples and writing context | [Japan brief](../data/trips/japan-spring.json), [missing-price brief](../data/trips/japan-spring-missing-price.json), and [writing guidance](../data/context/brand-guidelines.md) |
+| Trip examples and writing context | [Trip briefs](../data/trips), [writing guidance](../data/context/brand-guidelines.md), and [archive examples](../data/context/past-campaigns.md) |
 | Retrieval isolation and index refresh | [retrieval.py](../travel_campaign/retrieval.py) and [test_retrieval.py](../tests/test_retrieval.py) |
 | Prompts, structured fields, and approved fact references | [models.py](../travel_campaign/models.py), [copy.py](../travel_campaign/copy.py), and [test_copy.py](../tests/test_copy.py) |
 | Flyer dimensions, typography, and overflow handling | [flyer.py](../travel_campaign/flyer.py) and [test_flyer.py](../tests/test_flyer.py) |
+
+For a new itinerary, add a JSON brief under `data/trips/` and a JPEG named after its `trip_id` under `data/assets/`. A brief ID ending in `-missing-price` shares the photo of the base trip.

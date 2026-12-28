@@ -30,7 +30,7 @@ Open `http://localhost:8501` if the browser does not open automatically. Press `
 
 ## Use the app
 
-1. Select a trip brief and click **Generate**. The two bundled Japan briefs contain fictional data. The missing-price variant pauses for an approved amount and currency code, or lets you omit pricing.
+1. Select a fictional trip brief and click **Generate**. Try **Lisbon & Coast Group Trip** or **Swiss Alps by Rail Group Trip** for a priced campaign, or select the Japan missing-price variant to exercise the pricing pause.
 2. Review the Instagram copy, WhatsApp message, flyer preview, and sources. The app loads the exact brief by ID and searches its itinerary alongside brand guidance and archived examples.
 3. Approve the current version and download the Markdown copy and PNG flyer, or request changes. Keep the campaign ID from the sidebar to reopen a saved campaign after restarting the app.
 

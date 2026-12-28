@@ -51,7 +51,8 @@ def _fit(draw: ImageDraw.ImageDraw, text: str, box: tuple[int, int, int, int], f
 
 def render_flyer(copy: ResolvedCopy, brief: TripBrief, price: Price | None, asset_dir: Path) -> bytes:
     image = Image.new('RGB', (1080, 1350), _PAPER)
-    with Image.open(asset_dir / 'japan-spring.jpg') as source:
+    photo_id = brief.trip_id.removesuffix('-missing-price')
+    with Image.open(asset_dir / f'{photo_id}.jpg') as source:
         photo = ImageOps.exif_transpose(source).convert('RGB')
         image.paste(ImageOps.fit(photo, (1080, 650), centering=(0.5, 0.36)), (0, 0))
     draw = ImageDraw.Draw(image)

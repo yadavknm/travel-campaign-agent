@@ -1,0 +1,19 @@
+{
+  "trip_id": "lisbon-coast",
+  "title": "Lisbon & Coast Group Trip",
+  "start_date": "2027-05-17",
+  "end_date": "2027-05-22",
+  "price": {"amount": "1049.00", "currency": "EUR"},
+  "highlights": [
+    {"id": "alfama-walk", "text": "Guided walking tour of Lisbon’s Alfama neighborhood"},
+    {"id": "sintra-town-visit", "text": "Half-day visit to the historic center of Sintra"},
+    {"id": "cascais-coastal-walk", "text": "Guided walk along the Cascais waterfront"}
+  ],
+  "inclusions": [
+    {"id": "lisbon-hotel-stays", "text": "Five nights of hotel accommodation in Lisbon"},
+    {"id": "lisbon-breakfasts", "text": "Daily hotel breakfast"},
+    {"id": "sintra-coach-transfer", "text": "Round-trip coach transfer between Lisbon and Sintra"}
+  ],
+  "audience": "Adults interested in historic neighborhoods and coastal walks on a group trip to Portugal.",
+  "cta": "Message us for the Portugal itinerary."
+}

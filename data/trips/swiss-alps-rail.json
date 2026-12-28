@@ -1,0 +1,19 @@
+{
+  "trip_id": "swiss-alps-rail",
+  "title": "Swiss Alps by Rail Group Trip",
+  "start_date": "2027-09-06",
+  "end_date": "2027-09-12",
+  "price": {"amount": "1580.00", "currency": "CHF"},
+  "highlights": [
+    {"id": "lucerne-old-town-walk", "text": "Guided walk through Lucerne’s old town"},
+    {"id": "lucerne-interlaken-rail", "text": "Scenic rail journey from Lucerne to Interlaken"},
+    {"id": "gornergrat-excursion", "text": "Gornergrat cogwheel railway excursion from Zermatt"}
+  ],
+  "inclusions": [
+    {"id": "swiss-hotel-stays", "text": "Six nights of hotel accommodation across Lucerne, Interlaken, and Zermatt"},
+    {"id": "swiss-breakfasts", "text": "Daily hotel breakfast"},
+    {"id": "swiss-rail-tickets", "text": "Rail tickets for the scheduled intercity journeys and Gornergrat excursion"}
+  ],
+  "audience": "Adults looking for alpine scenery and a group itinerary organized around train travel.",
+  "cta": "Message us for the Swiss rail itinerary."
+}

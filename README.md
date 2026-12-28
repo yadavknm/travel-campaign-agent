@@ -2,6 +2,8 @@
 
 Generate a five-slide Instagram carousel, a caption, a WhatsApp message, and a 1080 × 1350 flyer from an approved trip brief. Review the copy and its sources, then approve the campaign version to enable downloads.
 
+See the [architecture guide](docs/architecture.md) for diagrams, the campaign lifecycle, and a map of the codebase.
+
 ## Run locally
 
 Install `uv` and open a terminal in the folder containing `streamlit_app.py`. The app selects Python 3.14 through `.python-version`. [Install uv](https://docs.astral.sh/uv/getting-started/installation/)
